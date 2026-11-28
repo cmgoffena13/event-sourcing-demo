@@ -22,6 +22,11 @@ async def lifespan(app: FastAPI):
     os.environ["SQLALCHEMY_URL"] = config.DATABASE_URL
     os.environ["IS_SNAPSHOTTING_ENABLED"] = "y"
 
+    # Create read model table if it doesn't exist (same DB as event store).
+    from src.database.models.read_model import AccountReadModel, Base
+
+    Base.metadata.create_all(engine)
+
     yield
 
     logger.info("Shutting down server...")

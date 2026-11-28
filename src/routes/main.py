@@ -9,6 +9,14 @@ from src.database.models.bank import ApplicationDep
 router = APIRouter()
 
 
+class CreateUserRequest(BaseModel):
+    email: EmailStr
+
+
+class CreateAccountRequest(BaseModel):
+    user_id: UUID
+
+
 class TransferRequest(BaseModel):
     from_account_id: UUID
     to_account_id: UUID
@@ -22,9 +30,24 @@ class TransferResponse(BaseModel):
     amount: Decimal
 
 
+@router.post("/users", status_code=status.HTTP_201_CREATED)
+async def route_create_user(body: CreateUserRequest, bank: ApplicationDep):
+    return bank.create_user(body.email)
+
+
+@router.get("/users/{user_id}", status_code=status.HTTP_200_OK)
+async def route_get_user(user_id: UUID, bank: ApplicationDep):
+    return bank.get_user(user_id)
+
+
+@router.get("/users/{user_id}/accounts", status_code=status.HTTP_200_OK)
+async def route_list_accounts_for_user(user_id: UUID, bank: ApplicationDep):
+    return bank.get_accounts_for_user(user_id)
+
+
 @router.post("/accounts", status_code=status.HTTP_201_CREATED)
-async def route_create_account(email: EmailStr, bank: ApplicationDep):
-    return bank.create_account(email)
+async def route_create_account(body: CreateAccountRequest, bank: ApplicationDep):
+    return bank.create_account(body.user_id)
 
 
 @router.get("/accounts/{account_id}", status_code=status.HTTP_200_OK)

@@ -2,13 +2,12 @@ from decimal import Decimal
 from uuid import UUID
 
 from eventsourcing.domain import Aggregate, event
-from pydantic import EmailStr
 
 
 class Account(Aggregate):
     @event("Created")
-    def __init__(self, email: EmailStr) -> None:
-        self.email: EmailStr = email
+    def __init__(self, user_id: UUID) -> None:
+        self.user_id: UUID = user_id
         self.balance: Decimal = Decimal(0.00)
         self.is_closed: bool = False
 
